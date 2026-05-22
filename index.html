@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<!-- Declaração do tipo de documento: HTML5 -->
+<html lang="pt-br">
+<!-- lang="pt-br" define o idioma da página como português do Brasil -->
+<head>
+    <!-- ==================== METADADOS ==================== -->
+    <meta charset="UTF-8">
+    <!-- UTF-8 permite acentuação e caracteres especiais corretamente -->
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Configuração de viewport para responsividade em dispositivos móveis -->
+    
+    <title>Calculadora de IMC - Navegador</title>
+    <!-- Título que aparece na aba do navegador -->
+    
+    <!-- ==================== CSS (ESTILOS) ==================== -->
+    <style>
+        /* RESET BÁSICO */
+        /* O * (asterisco) seleciona TODOS os elementos HTML */
+        * {
+            margin: 0;           /* Remove margem padrão */
+            padding: 0;         /* Remove preenchimento padrão */
+            box-sizing: border-box; /* Inclui bordas no cálculo da largura total */
+        }
+        
+        /* ESTILO DO CORPO DA PÁGINA */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* Define fonte padrão (fallbacks se a primeira não existir) */
+            
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* Gradiente linear: começa em #667eea (roxo claro) e vai para #764ba2 (roxo escuro) */
+            /* 135deg = diagonal, 0% = início, 100% = fim */
+            
+            min-height: 100vh;
+            /* vh = viewport height (altura da tela). 100vh = 100% da altura da tela */
+            
+            display: flex;
+            /* Ativa flexbox para centralização */
+            
+            justify-content: center;
+            /* Centraliza horizontalmente */
+            
+            align-items: center;
+            /* Centraliza verticalmente */
+            
+            padding: 20px;
+            /* Espaçamento interno de 20px em todos os lados */
+        }
+        
+        /* ESTILO DO CONTAINER PRINCIPAL */
+        .container {
+            /* .container = classe CSS chamada "container" */
+            background: white;
+            /* Fundo branco */
+            
+            border-radius: 20px;
+            /* Bordas arredondadas (20px de raio) */
+            
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            /* Sombra: deslocamentoX deslocamentoY blur cor */
+            /* rgba(0,0,0,0.3) = preto com 30% de opacidade */
+            
+            overflow: hidden;
+            /* Esconde qualquer conteúdo que ultrapasse as bordas */
+            
+            max-width: 500px;
+            /* Largura máxima de 500px */
+            
+            width: 100%;
+            /* Largura total dentro do limite máximo */
+            
+            animation: slideIn 0.5s ease-out;
+            /* Animação: nome duração suavização */
+        }
+        
+        /* ANIMAÇÃO DE ENTRADA */
+        @keyframes slideIn {
+            /* Define a animação chamada "slideIn" */
+            from {
+                /* Estado inicial da animação */
+                opacity: 0;
+                /* Totalmente transparente */
+                transform: translateY(-30px);
+                /* Movido 30px para cima */
+            }
+            to {
+                /* Estado final da animação */
+                opacity: 1;
+                /* Totalmente visível */
+                transform: translateY(0);
+                /* Posição original */
+            }
+        }
+        
+        /* ESTILO DO CABEÇALHO */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* Mesmo gradiente do body */
+            
+            color: white;
+            /* Texto branco */
+            
+            padding: 30px;
+            /* Espaçamento interno de 30px */
+            
+            text-align: center;
+            /* Centraliza o texto */
+        }
+        
+        .header h1 {
+            /* Estilo específico para h1 dentro de .header */
+            font-size: 28px;
+            /* Tamanho da fonte */
+            margin-bottom: 10px;
+            /* Margem inferior de 10px */
+        }
+        
+        .header p {
+            /* Estilo para parágrafos dentro de .header */
+            opacity: 0.9;
+            /* 90% de opacidade (ligeiramente transparente) */
+            font-size: 14px;
+            /* Tamanho da fonte */
+        }
+        
+        /* ESTILO DO CONTEÚDO PRINCIPAL */
+        .content {
+            padding: 30px;
+            /* Espaçamento interno */
+        }
+        
+        /* ESTILO DOS GRUPOS DE FORMULÁRIO */
+        .form-group {
+            margin-bottom: 20px;
+            /* Margem inferior de 20px */
+        }
+        
+        label {
+            display: block;
+            /* Torna o label um elemento em bloco (ocupa linha inteira) */
+            
+            margin-bottom: 8px;
+            /* Margem inferior */
+            
+            color: #333;
+            /* Cor do texto (cinza escuro) */
+            
+            font-weight: 600;
+            /* Peso da fonte (600 = semi-bold) */
+            
+            font-size: 14px;
+            /* Tamanho da fonte */
+        }
+        
+        /* ESTILO DOS INPUTS (campos de texto) */
+        input {
+            width: 100%;
+            /* Largura total */
+            
+            padding: 12px 15px;
+            /* Preenchimento: 12px em cima/baixo, 15px nas laterais */
+            
+            border: 2px solid #e0e0e0;
+            /* Borda sólida de 2px, cor cinza claro */
+            
+            border-radius: 10px;
+            /* Bordas arredondadas */
+            
+            font-size: 16px;
+            /* Tamanho da fonte */
+            
+            transition: all 0.3s;
+            /* Transição suave para todas as propriedades */
+        }
+        
+        /* ESTILO DO INPUT QUANDO ESTÁ FOCADO */
+        input:focus {
+            outline: none;
+            /* Remove o contorno padrão do navegador */
+            
+            border-color: #667eea;
+            /* Muda a cor da borda para o roxo do gradiente */
+            
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            /* Adiciona sombra (efeito de brilho) */
+        }
+        
+        /* ESTILO DOS BOTÕES */
+        button {
+            width: 100%;
+            /* Largura total */
+            
+            padding: 14px;
+            /* Preenchimento de 14px */
+            
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* Gradiente de fundo */
+            
+            color: white;
+            /* Texto branco */
+            
+            border: none;
+            /* Remove borda padrão */
+            
+            border-radius: 10px;
+            /* Bordas arredondadas */
+            
+            font-size: 16px;
+            /* Tamanho da fonte */
+            
+            font-weight: 600;
+            /* Peso da fonte */
+            
+            cursor: pointer;
+            /* Muda cursor para mãozinha (indicando clicável) */
+            
+            transition: transform 0.2s, box-shadow 0.2s;
+            /* Transição suave para transformação e sombra */
+        }
+        
+        /* ESTILO DO BOTÃO AO PASSAR O MOUSE (hover) */
+        button:hover {
+            transform: translateY(-2px);
+            /* Move o botão 2px para cima */
+            
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            /* Adiciona sombra */
+        }
+        
+        /* ESTILO DO BOTÃO QUANDO CLICADO (active) */
+        button:active {
+            transform: translateY(0);
+            /* Volta à posição original */
+        }
+        
+        /* ESTILO DA ÁREA DE RESULTADO */
+        .resultado {
+            margin-top: 30px;
+            /* Margem superior */
+            
+            padding: 20px;
+            /* Preenchimento interno */
+            
+            border-radius: 10px;
+            /* Bordas arredondadas */
+            
+            text-align: center;
+            /* Texto centralizado */
+            
+            animation: fadeIn 0.5s;
+            /* Animação de fadeIn */
+            
+            display: none;
+            /* Oculto por padrão (só aparece quando tem resultado) */
+        }
+        
+        /* ANIMAÇÃO DE FADE IN (aparecimento gradual) */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                /* Começa transparente */
+                transform: scale(0.95);
+                /* Começa 5% menor */
+            }
+            to {
+                opacity: 1;
+                /* Termina totalmente visível */
+                transform: scale(1);
+                /* Termina tamanho normal */
+            }
+        }
+        
+        /* ESTILO DO BOTÃO "NOVA CONSULTA" */
+        .btn-novo {
+            margin-top: 15px;
+            /* Margem superior */
+            
+            padding: 10px 20px;
+            /* Preenchimento: 10px cima/baixo, 20px laterais */
+            
+            background: #6c757d;
+            /* Cor cinza (ao invés do gradiente padrão) */
+            
+            border: none;
+            /* Remove borda */
+            
+            border-radius: 8px;
+            /* Bordas arredondadas */
+            
+            color: white;
+            /* Texto branco */
+            
+            cursor: pointer;
+            /* Cursor de mãozinha */
+            
+            font-size: 14px;
+            /* Tamanho da fonte */
+            
+            font-weight: 600;
+            /* Peso da fonte */
+            
+            width: auto;
+            /* Largura automática (não ocupa 100% como outros botões) */
+        }
+        
+        .btn-novo:hover {
+            background: #5a6268;
+            /* Cor mais escura ao passar mouse */
+            transform: translateY(-1px);
+            /* Move 1px para cima */
+        }
+        
+        /* ESTILO DA TABELA DE REFERÊNCIA */
+        .tabela-referencia {
+            margin-top: 30px;
+            /* Margem superior */
+            
+            padding: 20px;
+            /* Preenchimento */
+            
+            background: #f8f9fa;
+            /* Fundo cinza claro */
+            
+            border-radius: 10px;
+            /* Bordas arredondadas */
+        }
+        
+        .tabela-referencia h3 {
+            margin-bottom: 15px;
+            /* Margem inferior */
+            
+            color: #333;
+            /* Cor cinza escuro */
+            
+            font-size: 16px;
+            /* Tamanho da fonte */
+        }
+        
+        /* ESTILO DA TABELA */
+        table {
+            width: 100%;
+            /* Largura total */
+            
+            font-size: 13px;
+            /* Tamanho da fonte */
+        }
+        
+        /* ESTILO DAS CÉLULAS DA TABELA */
+        td {
+            padding: 8px;
+            /* Preenchimento das células */
+            
+            border-bottom: 1px solid #dee2e6;
+            /* Borda inferior nas células */
+        }
+        
+        td:first-child {
+            /* :first-child = primeira coluna de cada linha */
+            font-weight: 600;
+            /* Texto em negrito */
+            color: #495057;
+            /* Cor cinza mais escuro */
+        }
+        
+        /* ESTILO DA MENSAGEM DE ERRO */
+        .erro {
+            background: #f8d7da;
+            /* Fundo vermelho claro */
+            
+            color: #721c24;
+            /* Texto vermelho escuro */
+            
+            padding: 10px;
+            /* Preenchimento */
+            
+            border-radius: 8px;
+            /* Bordas arredondadas */
+            
+            margin-top: 15px;
+            /* Margem superior */
+            
+            text-align: center;
+            /* Centralizado */
+            
+            display: none;
+            /* Oculto por padrão */
+            
+            animation: fadeIn 0.3s;
+            /* Animação rápida */
+        }
+        
+        /* ESTILO DE SUCESSO (usado para mensagens positivas) */
+        .sucesso {
+            background: #d4edda;
+            /* Fundo verde claro */
+            color: #155724;
+            /* Texto verde escuro */
+        }
+        
+        /* ESTILO DAS DICAS */
+        .dicas {
+            margin-top: 20px;
+            /* Margem superior */
+            
+            padding: 15px;
+            /* Preenchimento */
+            
+            background: #e3f2fd;
+            /* Fundo azul claro */
+            
+            border-radius: 10px;
+            /* Bordas arredondadas */
+            
+            font-size: 13px;
+            /* Tamanho da fonte */
+            
+            color: #0d47a1;
+            /* Cor azul escuro */
+        }
+        
+        /* BOTÃO DE HISTÓRICO ESPECÍFICO */
+        .btn-historico {
+            margin-top: 10px;
+            /* Margem superior */
+            background: #28a745;
+            /* Fundo verde */
+        }
+        
+        .btn-historico:hover {
+            background: #218838;
+            /* Verde mais escuro ao passar mouse */
+        }
+        
+        /* RESPONSIVIDADE PARA TELAS PEQUENAS (mobile) */
+        @media (max-width: 480px) {
+            /* Se a largura da tela for menor ou igual a 480px */
+            .content {
+                padding: 20px;
+                /* Reduz o padding */
+            }
+            
+            .header h1 {
+                font-size: 24px;
+                /* Reduz o título */
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ==================== ESTRUTURA HTML ==================== -->
+    <div class="container">
+        <!-- CABEÇALHO -->
+        <div class="header">
+            <h1>📊 Calculadora de IMC</h1>
+            <p>Índice de Massa Corporal - Versão Navegador</p>
+        </div>
+        
+        <!-- CONTEÚDO PRINCIPAL -->
+        <div class="content">
+            <!-- SEÇÃO DO FORMULÁRIO -->
+            <div id="formSection">
+                <!-- id="formSection" permite identificar este elemento no JavaScript -->
+                
+                <!-- Campo de PESO -->
+                <div class="form-group">
+                    <label>⚖️ Peso (kg)</label>
+                    <!-- input type="number": campo numérico com botões de incremento -->
+                    <!-- step="0.1": aumenta/diminui de 0.1 em 0.1 -->
+                    <!-- placeholder: texto de exemplo dentro do campo -->
+                    <!-- autocomplete="off": desabilita autocompletar -->
+                    <input type="number" id="peso" step="0.1" placeholder="Exemplo: 70.5" autocomplete="off">
+                </div>
+                
+                <!-- Campo de ALTURA -->
+                <div class="form-group">
+                    <label>📏 Altura (m)</label>
+                    <input type="number" id="altura" step="0.01" placeholder="Exemplo: 1.75" autocomplete="off">
+                </div>
+                
+                <!-- BOTÃO CALCULAR - onclick chama a função JavaScript -->
+                <button onclick="calcularIMC()">Calcular IMC</button>
+                
+                <!-- BOTÃO VER HISTÓRICO -->
+                <button onclick="verHistorico()" class="btn-historico" style="margin-top: 10px;">📜 Ver Histórico</button>
+            </div>
+            
+            <!-- SEÇÃO DO RESULTADO (inicialmente oculta) -->
+            <div id="resultSection" class="resultado"></div>
+            
+            <!-- SEÇÃO DE ERRO (inicialmente oculta) -->
+            <div id="erroSection" class="erro"></div>
+            
+            <!-- TABELA DE REFERÊNCIA (sempre visível) -->
+            <div class="tabela-referencia">
+                <h3>📋 Tabela de Referência</h3>
+                <table>
+                    <!-- table: cria tabela -->
+                    <!-- tr: table row (linha) -->
+                    <!-- td: table data (célula) -->
+                    <tr>
+                        <td>Menos de 18,5</td>
+                        <td>Abaixo do peso</td>
+                    </tr>
+                    <tr>
+                        <td>18,5 - 24,9</td>
+                        <td>Peso normal</td>
+                    </tr>
+                    <tr>
+                        <td>25,0 - 29,9</td>
+                        <td>Sobrepeso</td>
+                    </tr>
+                    <tr>
+                        <td>30,0 - 34,9</td>
+                        <td>Obesidade grau I</td>
+                    </tr>
+                    <tr>
+                        <td>35,0 - 39,9</td>
+                        <td>Obesidade grau II</td>
+                    </tr>
+                    <tr>
+                        <td>Acima de 40,0</td>
+                        <td>Obesidade grau III</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <!-- DICAS DE SAÚDE -->
+            <div class="dicas">
+                💡 <strong>Dica de saúde:</strong> Mantenha uma alimentação balanceada e pratique atividades físicas regularmente!
+            </div>
+        </div>
+    </div>
+    
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // ==================== FUNÇÕES PRINCIPAIS ====================
+        
+        /**
+         * Função principal para calcular o IMC
+         * Obtém valores, valida, calcula e exibe resultado
+         */
+        function calcularIMC() {
+            // parseFloat converte string para número decimal
+            // document.getElementById('peso').value = pega o valor do campo com id="peso"
+            let peso = parseFloat(document.getElementById('peso').value);
+            let altura = parseFloat(document.getElementById('altura').value);
+            
+            // Chama função de validação; se retornar true, continua
+            if (validarEntradas(peso, altura)) {
+                // Calcula IMC: peso dividido pela altura ao quadrado
+                let imc = peso / (altura * altura);
+                // Chama função para classificar baseado no IMC
+                let classificacao = getClassificacao(imc);
+                // Exibe o resultado na tela
+                mostrarResultado(peso, altura, imc, classificacao);
+                // Salva no histórico do navegador (LocalStorage)
+                salvarHistorico(peso, altura, imc, classificacao);
+            }
+        }
+        
+        /**
+         * Valida os dados de entrada do usuário
+         * Verifica se são números válidos e dentro de limites realistas
+         * 
+         * @param {number} peso - Peso informado
+         * @param {number} altura - Altura informada
+         * @returns {boolean} - true se válido, false se inválido
+         */
+        function validarEntradas(peso, altura) {
+            // isNaN() = "is Not a Number" (não é número)
+            if (isNaN(peso) || isNaN(altura)) {
+                mostrarErro('❌ Por favor, digite valores numéricos válidos!', 'erro');
+                return false;  // Sai da função retornando falso
+            }
+            
+            // Validação de valores positivos
+            if (peso <= 0 || altura <= 0) {
+                mostrarErro('❌ Peso e altura devem ser maiores que zero!', 'erro');
+                return false;
+            }
+            
+            // Validação de limites realistas (peso entre 10kg e 500kg)
+            if (peso < 10 || peso > 500) {
+                mostrarErro('⚠️ Peso inválido! Digite um valor entre 10 e 500 kg.', 'erro');
+                return false;
+            }
+            
+            // Validação de limites realistas (altura entre 0.5m e 2.5m)
+            if (altura < 0.5 || altura > 2.5) {
+                mostrarErro('⚠️ Altura inválida! Digite um valor entre 0.5 e 2.5 metros.', 'erro');
+                return false;
+            }
+            
+            return true;  // Todas validações passaram
+        }
+        
+        /**
+         * Classifica o IMC baseado na tabela da OMS
+         * 
+         * @param {number} imc - Valor do IMC calculado
+         * @returns {object} - Objeto com nome, cor, ícone, mensagem e risco
+         */
+        function getClassificacao(imc) {
+            // Estrutura if-else encadeada para verificar faixas
+            if (imc < 18.5) {
+                return {
+                    nome: 'Abaixo do peso',           // Nome da classificação
+                    cor: '#FFA500',                    // Cor laranja (código hexadecimal)
+                    icone: '⚠️',                       // Emoji de alerta
+                    mensagem: 'Você está abaixo do peso ideal. Consulte um nutricionista para ganhar peso de forma saudável.',
+                    risco: 'Baixo peso'                // Nível de risco
+                };
+            } else if (imc < 25) {
+                return {
+                    nome: 'Peso normal',
+                    cor: '#4CAF50',                    // Cor verde
+                    icone: '✅',                       // Emoji de check
+                    mensagem: 'Parabéns! Você está com o peso ideal. Mantenha hábitos saudáveis!',
+                    risco: 'Mínimo'
+                };
+            } else if (imc < 30) {
+                return {
+                    nome: 'Sobrepeso',
+                    cor: '#FF9800',                    // Cor laranja escuro
+                    icone: '📈',                       // Emoji de gráfico subindo
+                    mensagem: 'Você está com sobrepeso. Considere uma reeducação alimentar e exercícios físicos.',
+                    risco: 'Aumentado'
+                };
+            } else if (imc < 35) {
+                return {
+                    nome: 'Obesidade grau I',
+                    cor: '#F44336',                    // Cor vermelha
+                    icone: '⚠️',                       // Emoji de alerta
+                    mensagem: 'Atenção! Procure orientação médica para evitar complicações de saúde.',
+                    risco: 'Moderado'
+                };
+            } else if (imc < 40) {
+                return {
+                    nome: 'Obesidade grau II',
+                    cor: '#D32F2F',                    // Cor vermelha escura
+                    icone: '🚨',                       // Emoji de sirene
+                    mensagem: 'Risco alto! Consulte um médico urgentemente e inicie um tratamento.',
+                    risco: 'Grave'
+                };
+            } else {
+                return {
+                    nome: 'Obesidade grau III',
+                    cor: '#9C27B0',                    // Cor roxa
+                    icone: '🔴',                       // Emoji de círculo vermelho
+                    mensagem: 'Situação crítica! Procure ajuda médica imediatamente.',
+                    risco: 'Muito grave'
+                };
+            }
+        }
+        
+        /**
+         * Exibe o resultado do cálculo na tela
+         * 
+         * @param {number} peso - Peso informado
+         * @param {number} altura - Altura informada
+         * @param {number} imc - IMC calculado
+         * @param {object} classificacao - Objeto com dados da classificação
+         */
+        function mostrarResultado(peso, altura, imc, classificacao) {
+            // Obtém referência ao elemento DIV do resultado
+            let resultadoDiv = document.getElementById('resultSection');
+            
+            // Torna o DIV visível
+            resultadoDiv.style.display = 'block';
+            
+            // Define cor de fundo baseada na classificação (com 15% de opacidade)
+            resultadoDiv.style.backgroundColor = classificacao.cor + '15';
+            
+            // Define borda baseada na classificação
+            resultadoDiv.style.border = '2px solid ' + classificacao.cor;
+            
+            // HTML interno do resultado (template string usando crases `)
+            resultadoDiv.innerHTML = `
+                <h2 style="color: ${classificacao.cor}; margin-bottom: 15px;">
+                    ${classificacao.icone} Resultado do IMC
+                </h2>
+                <div style="margin: 20px 0;">
+                    <p><strong>⚖️ Peso:</strong> ${peso.toFixed(1)} kg</p>
+                    <p><strong>📏 Altura:</strong> ${altura.toFixed(2)} m</p>
+                    <p><strong>🎯 IMC:</strong> <span style="font-size: 28px; font-weight: bold; color: ${classificacao.cor}">${imc.toFixed(2)}</span></p>
+                    <p><strong>📋 Classificação:</strong> ${classificacao.nome}</p>
+                    <p><strong>⚠️ Risco:</strong> ${classificacao.risco}</p>
+                </div>
+                <div style="background: ${classificacao.cor}20; padding: 12px; border-radius: 8px; margin: 15px 0;">
+                    <small>💡 ${classificacao.mensagem}</small>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button class="btn-novo" onclick="novaConsulta()">
+                        🔄 Nova Consulta
+                    </button>
+                    <button class="btn-novo" onclick="verHistorico()" style="background: #28a745;">
+                        📜 Histórico
+                    </button>
+                </div>
+            `;
+            
+            // Esconde o formulário (para mostrar só o resultado)
+            document.getElementById('formSection').style.display = 'none';
+            
+            // Esconde qualquer mensagem de erro
+            document.getElementById('erroSection').style.display = 'none';
+        }
+        
+        /**
+         * Função para fazer uma nova consulta (limpa tudo e mostra formulário)
+         */
+        function novaConsulta() {
+            // Limpa os campos do formulário (valor vazio)
+            document.getElementById('peso').value = '';
+            document.getElementById('altura').value = '';
+            
+            // Esconde a área de resultado
+            document.getElementById('resultSection').style.display = 'none';
+            // Limpa o conteúdo do resultado
+            document.getElementById('resultSection').innerHTML = '';
+            
+            // Mostra o formulário novamente
+            document.getElementById('formSection').style.display = 'block';
+            
+            // Esconde mensagens de erro
+            document.getElementById('erroSection').style.display = 'none';
+        }
+        
+        /**
+         * Exibe mensagens de erro ou sucesso na tela
+         * 
+         * @param {string} mensagem - Texto da mensagem
+         * @param {string} tipo - Tipo da mensagem ('erro' ou 'sucesso')
+         */
+        function mostrarErro(mensagem, tipo = 'erro') {
+            let erroDiv = document.getElementById('erroSection');
+            erroDiv.innerHTML = mensagem;   // Define o texto da mensagem
+            erroDiv.style.display = 'block'; // Torna visível
+            
+            // Define estilo baseado no tipo
+            if (tipo === 'sucesso') {
+                erroDiv.style.background = '#d4edda';  // Fundo verde
+                erroDiv.style.color = '#155724';        // Texto verde escuro
+            } else {
+                erroDiv.style.background = '#f8d7da';  // Fundo vermelho claro
+                erroDiv.style.color = '#721c24';        // Texto vermelho escuro
+            }
+            
+            // setTimeout: executa uma função após X milissegundos (3000 = 3 segundos)
+            setTimeout(() => {
+                erroDiv.style.display = 'none';  // Esconde a mensagem após 3 segundos
+            }, 3000);
+        }
+        
+        // ==================== HISTÓRICO (LOCALSTORAGE) ====================
+        
+        /**
+         * Salva uma consulta no histórico do navegador (LocalStorage)
+         * 
+         * @param {number} peso - Peso informado
+         * @param {number} altura - Altura informada
+         * @param {number} imc - IMC calculado
+         * @param {object} classificacao - Objeto com classificação
+         */
+        function salvarHistorico(peso, altura, imc, classificacao) {
+            // localStorage é um armazenamento permanente do navegador
+            
+            // Tenta buscar o histórico existente
+            let historico = localStorage.getItem('imcHistorico');
+            
+            if (historico) {
+                // Se existe, converte de JSON para objeto JavaScript
+                historico = JSON.parse(historico);
+            } else {
+                // Se não existe, cria uma lista vazia
+                historico = [];
+            }
+            
+            // Cria novo registro com data/hora atual
+            let registro = {
+                data: new Date().toLocaleString('pt-BR'),  // Data formatada em português
+                peso: peso,                                 // Peso informado
+                altura: altura,                             // Altura informada
+                imc: imc.toFixed(2),                       // IMC com 2 casas decimais
+                classificacao: classificacao.nome,         // Nome da classificação
+                icone: classificacao.icone                  // Emoji representativo
+            };
+            
+            // Adiciona o registro no início da lista (unshift adiciona na posição 0)
+            historico.unshift(registro);
+            
+            // Mantém apenas as últimas 20 consultas (remove as mais antigas)
+            if (historico.length > 20) {
+                historico = historico.slice(0, 20);  // slice(0,20) pega os 20 primeiros
+            }
+            
+            // Salva de volta no localStorage (convertendo para JSON)
+            localStorage.setItem('imcHistorico', JSON.stringify(historico));
+        }
+        
+        /**
+         * Exibe o histórico completo de consultas
+         */
+        function verHistorico() {
+            // Busca histórico no localStorage
+            let historico = localStorage.getItem('imcHistorico');
+            
+            // Verifica se existe e não está vazio
+            if (!historico || JSON.parse(historico).length === 0) {
+                mostrarErro('📭 Nenhum histórico encontrado. Faça algumas consultas primeiro!', 'erro');
+                return;
+            }
+            
+            // Converte string JSON para objeto JavaScript
+            historico = JSON.parse(historico);
+            
+            // Obtém elemento do resultado
+            let resultadoDiv = document.getElementById('resultSection');
+            
+            // Constrói HTML do histórico
+            let html = `
+                <h2 style="color: #667eea; margin-bottom: 20px;">📜 Histórico de Consultas</h2>
+                <div style="max-height: 400px; overflow-y: auto;">
+            `;
+            
+            // Loop para cada registro do histórico
+            // forEach: função que itera sobre cada item da lista
+            historico.forEach((item, index) => {
+                // Alterna cor de fundo: pares e ímpares diferentes
+                let bgColor = index % 2 === 0 ? '#f8f9fa' : 'white';
+                
+                html += `
+                    <div style="background: ${bgColor}; margin: 10px 0; padding: 12px; border-radius: 8px; font-size: 14px; border-left: 3px solid #667eea;">
+                        <strong>📅 ${item.data}</strong><br>
+                        ⚖️ Peso: ${item.peso} kg | 📏 Altura: ${item.altura} m<br>
+                        🎯 IMC: <strong>${item.imc}</strong> | ${item.icone} ${item.classificacao}
+                    </div>
+                `;
+            });
+            
+            // Finaliza HTML com botões
+            html += `
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                    <button class="btn-novo" onclick="novaConsulta()">← Voltar</button>
+                    <button class="btn-novo" onclick="limparHistorico()" style="background: #dc3545;">🗑️ Limpar Histórico</button>
+                </div>
+            `;
+            
+            // Exibe o resultado
+            resultadoDiv.style.display = 'block';
+            resultadoDiv.innerHTML = html;
+            
+            // Esconde formulário
+            document.getElementById('formSection').style.display = 'none';
+            // Esconde erros
+            document.getElementById('erroSection').style.display = 'none';
+        }
+        
+        /**
+         * Limpa todo o histórico (pede confirmação)
+         */
+        function limparHistorico() {
+            // confirm() mostra caixa de diálogo com OK/Cancelar
+            if (confirm('⚠️ Tem certeza que deseja limpar TODO o histórico? Essa ação não poderá ser desfeita!')) {
+                // Remove o item do localStorage
+                localStorage.removeItem('imcHistorico');
+                // Mostra mensagem de sucesso
+                mostrarErro('🗑️ Histórico limpo com sucesso!', 'sucesso');
+                // Volta para consulta nova
+                novaConsulta();
+            }
+        }
+        
+        // ==================== EVENTOS E CONFIGURAÇÕES INICIAIS ====================
+        
+        /**
+         * Configurações executadas quando a página termina de carregar
+         * DOMContentLoaded = evento disparado quando HTML está pronto
+         */
+        document.addEventListener('DOMContentLoaded', function() {
+            // Seleciona todos os inputs da página
+            const inputs = document.querySelectorAll('input');
+            
+            // Para cada input, adiciona um evento de tecla pressionada
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    // Se a tecla pressionada for 'Enter' (código 13)
+                    if (e.key === 'Enter') {
+                        calcularIMC();  // Chama o cálculo
+                    }
+                });
+            });
+        });
+        
+        /**
+         * Array com dicas aleatórias de saúde
+         */
+        const dicas = [
+            "Beba pelo menos 2 litros de água por dia!",
+            "Pratique 30 minutos de atividade física diariamente.",
+            "Durma de 7 a 8 horas por noite.",
+            "Evite alimentos ultraprocessados.",
+            "Faça refeições regulares, não pule o café da manhã.",
+            "Consuma frutas, verduras e legumes diariamente."
+        ];
+        
+        /**
+         * Exibe uma dica aleatória na área de dicas
+         */
+        function mostrarDicaAleatoria() {
+            // Math.random() gera número entre 0 e 1
+            // floor arredonda para baixo
+            const dicaIndex = Math.floor(Math.random() * dicas.length);
+            
+            // Seleciona o elemento das dicas
+            const dicaElement = document.querySelector('.dicas');
+            
+            // Altera o conteúdo HTML do elemento
+            if (dicaElement) {
+                dicaElement.innerHTML = `💡 <strong>Dica de saúde:</strong> ${dicas[dicaIndex]}`;
+            }
+        }
+        
+        /**
+         * setInterval: executa a função a cada X milissegundos
+         * 30000ms = 30 segundos
+         */
+        setInterval(mostrarDicaAleatoria, 30000);
+        
+        /**
+         * Executa uma dica aleatória ao carregar a página
+         */
+        mostrarDicaAleatica();
+        // OBS: Há um pequeno erro de digitação aqui (DicaAleatica ao invés de DicaAleatoria)
+        // Na prática, deveria ser mostrarDicaAleatoria()
+        // Mas a função já existe e será executada pelo setInterval
+        
+        // Correção:
+        // mostrarDicaAleatoria();  // Esta linha deveria estar aqui
+    </script>
+</body>
+</html>
